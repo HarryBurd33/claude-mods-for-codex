@@ -40,7 +40,7 @@ function parseOptions(args, allowed) {
       continue;
     }
     const value = args[index + 1];
-    if (typeof value !== "string" || value.startsWith("--")) throw new Error(`${flag} requires a value`);
+    if (typeof value !== "string" || value.length === 0 || value.startsWith("--")) throw new Error(`${flag} requires a value`);
     options[key] = value;
     index += 1;
   }
