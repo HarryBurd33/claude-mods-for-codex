@@ -33,13 +33,15 @@ function parseOptions(args, allowed) {
   for (let index = 0; index < args.length; index += 1) {
     const flag = args[index];
     if (!allowed.has(flag)) throw new Error(`unknown option: ${flag}`);
+    const key = flag.slice(2).replaceAll("-", "_");
+    if (Object.hasOwn(options, key)) throw new Error(`duplicate option: ${flag}`);
     if (flag === "--stdin") {
       options.stdin = true;
       continue;
     }
     const value = args[index + 1];
     if (typeof value !== "string" || value.startsWith("--")) throw new Error(`${flag} requires a value`);
-    options[flag.slice(2).replaceAll("-", "_")] = value;
+    options[key] = value;
     index += 1;
   }
   return options;
