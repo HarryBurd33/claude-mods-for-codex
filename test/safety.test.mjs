@@ -194,6 +194,16 @@ test("whitespace denial reasons fail validation without changing literal guard m
   assert.equal(dispatch(safeEvent, validateConfig(literal)).output.hookSpecificOutput.permissionDecisionReason, "  visible reason  ");
 });
 
+test("explicit empty paths do not fall back to a default config or directory", async () => {
+  await assert.rejects(runCli(["validate", "--config", ""]), /--config requires a value/);
+  await assert.rejects(runCli(["report", "--data-dir", ""]), /--data-dir requires a value/);
+});
+
+test("duplicate CLI options fail before files or stdin are read", async () => {
+  await assert.rejects(runCli(["validate", "--config", "first.json", "--config", "second.json"]), /duplicate option: --config/);
+  await assert.rejects(runCli(["replay", "--stdin", "--stdin"]), /duplicate option: --stdin/);
+});
+
 test("fixture replay enforces file-count and aggregate-byte caps", async (t) => {
   const directory = await mkdtemp(join(tmpdir(), "codex-mods-replay-caps-"));
   t.after(async () => (await import("node:fs/promises")).rm(directory, { recursive: true, force: true }));
